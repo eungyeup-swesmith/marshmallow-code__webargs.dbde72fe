@@ -215,12 +215,10 @@ class Parser(typing.Generic[Request]):
         if location not in valid_locations:
             raise ValueError(f"Invalid location argument: {location}")
 
-        # Parsing function to call
-        # May be a method name (str) or a function
         func = self.__location_map__[location]
         if isinstance(func, str):
             return getattr(self, func)
-        return func
+        return getattr(self, location)
 
     def _load_location_data(
         self, *, schema: ma.Schema, req: Request, location: str
