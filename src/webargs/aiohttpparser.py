@@ -176,7 +176,7 @@ class AIOHTTPParser(AsyncParser[web.Request]):
         self, error: json.JSONDecodeError | UnicodeDecodeError, req, *args, **kwargs
     ) -> typing.NoReturn:
         error_class = exception_map[400]
-        messages = {"json": ["Invalid JSON body."]}
+        messages = {"json": "Invalid JSON body."}
         raise error_class(text=json.dumps(messages), content_type="application/json")
 
 
