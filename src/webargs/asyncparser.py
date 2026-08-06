@@ -30,7 +30,7 @@ class AsyncParser(core.Parser[core.Request]):
         """
         data = await self.async_parse(
             argmap,
-            req,
+            None,
             location=location,
             unknown=unknown,
             validate=validate,
