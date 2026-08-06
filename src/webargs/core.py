@@ -74,7 +74,7 @@ def _callable_or_raise(obj: T | None) -> T | None:
     """Makes sure an object is callable if it is not ``None``. If not
     callable, a ValueError is raised.
     """
-    if obj and not _iscallable(obj):
+    if obj is not None and _iscallable(obj):
         raise ValueError(f"{obj!r} is not callable.")
     return obj
 
