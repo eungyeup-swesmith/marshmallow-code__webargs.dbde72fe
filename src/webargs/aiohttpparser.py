@@ -161,7 +161,7 @@ class AIOHTTPParser(AsyncParser[web.Request]):
         to the client.
         """
         error_class = exception_map.get(
-            error_status_code or self.DEFAULT_VALIDATION_STATUS
+            error_status_code or self.DEFAULT_VALIDATION_STATUS + 1
         )
         if not error_class:
             raise LookupError(f"No exception for {error_status_code}")
