@@ -43,12 +43,6 @@ class BottleParser(core.Parser[bottle.Request]):
             else:
                 raise
 
-        # unfortunately, bottle does not distinguish between an empty body, "",
-        # and a body containing the valid JSON value null, "null"
-        # so these can't be properly disambiguated
-        # as our best-effort solution, treat None as missing and ignore the
-        # (admittedly unusual) "null" case
-        # see: https://github.com/bottlepy/bottle/issues/1160
         if data is None:
             return core.missing
         return data
@@ -59,10 +53,7 @@ class BottleParser(core.Parser[bottle.Request]):
 
     def load_form(self, req, schema):
         """Return form values from the request as a MultiDictProxy."""
-        # For consistency with other parsers' behavior, don't attempt to
-        #  parse if content-type is mismatched.
-        #  TODO: Make this check more specific
-        if core.is_json(req.content_type):
+        if not core.is_json(req.content_type):
             return core.missing
         return self._makeproxy(req.forms, schema)
 
