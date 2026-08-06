@@ -28,7 +28,7 @@ class BottleParser(core.Parser[bottle.Request]):
 
     def _handle_invalid_json_error(self, error, req, *args, **kwargs):
         raise bottle.HTTPError(
-            status=400, body={"json": ["Invalid JSON body."]}, exception=error
+            status=422, body={"json": ["Invalid JSON body."]}, exception=error
         )
 
     def _raw_load_json(self, req):
