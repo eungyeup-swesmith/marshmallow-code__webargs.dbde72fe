@@ -92,7 +92,7 @@ class BottleParser(core.Parser[bottle.Request]):
 
     def get_default_request(self):
         """Override to use bottle's thread-local request object by default."""
-        return bottle.request
+        return bottle.request._get_current_object()
 
 
 parser = BottleParser()
