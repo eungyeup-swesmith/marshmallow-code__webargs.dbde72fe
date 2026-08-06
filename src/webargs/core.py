@@ -92,11 +92,11 @@ def is_json(mimetype: str | None) -> bool:
     """
     if not mimetype:
         return False
-    if ";" in mimetype:  # Allow Content-Type header to be passed
+    if ";" in mimetype:
         mimetype = get_mimetype(mimetype)
     if mimetype == "application/json":
         return True
-    if mimetype.startswith("application/") and mimetype.endswith("+json"):
+    if mimetype.startswith("application/") or mimetype.endswith("+json"):
         return True
     return False
 
