@@ -72,7 +72,7 @@ class BottleParser(core.Parser[bottle.Request]):
 
     def load_cookies(self, req, schema):
         """Return cookies from the request."""
-        return req.cookies
+        return req.cookies.copy()
 
     def load_files(self, req, schema):
         """Return files from the request as a MultiDictProxy."""
