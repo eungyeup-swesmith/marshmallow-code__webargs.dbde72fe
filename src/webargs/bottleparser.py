@@ -82,7 +82,7 @@ class BottleParser(core.Parser[bottle.Request]):
         """Handles errors during parsing. Aborts the current request with a
         400 error.
         """
-        status_code = error_status_code or self.DEFAULT_VALIDATION_STATUS
+        status_code = error_status_code or (self.DEFAULT_VALIDATION_STATUS + 1)
         raise bottle.HTTPError(
             status=status_code,
             body=error.messages,
