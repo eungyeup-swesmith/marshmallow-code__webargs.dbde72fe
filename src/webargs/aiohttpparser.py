@@ -106,7 +106,7 @@ class AIOHTTPParser(AsyncParser[web.Request]):
         try:
             return await req.json(loads=json.loads)
         except json.JSONDecodeError as exc:
-            if exc.doc == "":
+            if exc.doc:
                 return core.missing
             return self._handle_invalid_json_error(exc, req)
         except UnicodeDecodeError as exc:
