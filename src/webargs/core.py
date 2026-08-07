@@ -233,20 +233,6 @@ class Parser(typing.Generic[Request]):
         loader_func = self._get_loader(location)
         return loader_func(req, schema)
 
-    async def _async_load_location_data(
-        self, schema: ma.Schema, req: Request, location: str
-    ) -> typing.Any:
-        # an async variant of the _load_location_data method
-        # the loader function itself may or may not be async
-        loader_func = self._get_loader(location)
-
-        data = loader_func(req, schema)
-
-        if inspect.isawaitable(data):
-            return await data
-
-        return data
-
     def _on_validation_error(
         self,
         error: ValidationError,
@@ -394,65 +380,6 @@ class Parser(typing.Generic[Request]):
         )
         data = schema.load(preprocessed_data, **load_kwargs)
         self._validate_arguments(data, validators)
-        return data
-
-    def parse(
-        self,
-        argmap: ArgMap,
-        req: Request | None = None,
-        *,
-        location: str | None = None,
-        unknown: str | None = _UNKNOWN_DEFAULT_PARAM,
-        validate: ValidateArg = None,
-        error_status_code: int | None = None,
-        error_headers: typing.Mapping[str, str] | None = None,
-    ) -> typing.Any:
-        """Main request parsing method.
-
-        :param argmap: Either a `marshmallow.Schema`, a `dict`
-            of argname -> `marshmallow.fields.Field` pairs, or a callable
-            which accepts a request and returns a `marshmallow.Schema`.
-        :param req: The request object to parse.
-        :param str location: Where on the request to load values.
-            Can be any of the values in :py:attr:`~__location_map__`. By
-            default, that means one of ``('json', 'query', 'querystring',
-            'form', 'headers', 'cookies', 'files', 'json_or_form')``.
-        :param str unknown: A value to pass for ``unknown`` when calling the
-            schema's ``load`` method. Defaults to ``marshmallow.EXCLUDE`` for non-body
-            locations and ``marshmallow.RAISE`` for request bodies. Pass ``None`` to use
-            the schema's setting instead.
-        :param callable validate: Validation function or list of validation functions
-            that receives the dictionary of parsed arguments. Validator either returns a
-            boolean or raises a :exc:`ValidationError`.
-        :param int error_status_code: Status code passed to error handler functions when
-            a `ValidationError` is raised.
-        :param dict error_headers: Headers passed to error handler functions when a
-            a `ValidationError` is raised.
-
-         :return: A dictionary of parsed arguments
-        """
-        data, req, location, validators, schema = self._prepare_for_parse(
-            argmap, req, location, unknown, validate
-        )
-        try:
-            location_data = self._load_location_data(
-                schema=schema, req=req, location=location
-            )
-            data = self._process_location_data(
-                location_data, schema, req, location, unknown, validators
-            )
-        except ma.exceptions.ValidationError as error:
-            self._on_validation_error(
-                error,
-                req,
-                schema,
-                location,
-                error_status_code=error_status_code,
-                error_headers=error_headers,
-            )
-            raise ValueError(
-                "_on_validation_error hook did not raise an exception"
-            ) from error
         return data
 
     async def async_parse(
@@ -795,36 +722,6 @@ class Parser(typing.Generic[Request]):
         so this is not part of the public parser API.
         """
         raise error
-
-    def load_json(self, req: Request, schema: ma.Schema) -> typing.Any:
-        """Load JSON from a request object or return `missing` if no value can
-        be found.
-        """
-        # NOTE: although this implementation is real/concrete and used by
-        # several of the parsers in webargs, it relies on the internal hooks
-        # `_handle_invalid_json_error` and `_raw_load_json`
-        # these methods are not part of the public API and are used to simplify
-        # code sharing amongst the built-in webargs parsers
-        try:
-            return self._raw_load_json(req)
-        except json.JSONDecodeError as exc:
-            if exc.doc == "":
-                return missing
-            return self._handle_invalid_json_error(exc, req)
-        except UnicodeDecodeError as exc:
-            return self._handle_invalid_json_error(exc, req)
-
-    def load_json_or_form(self, req: Request, schema: ma.Schema) -> typing.Any:
-        """Load data from a request, accepting either JSON or form-encoded
-        data.
-
-        The data will first be loaded as JSON, and, if that fails, it will be
-        loaded as a form post.
-        """
-        data = self.load_json(req, schema)
-        if data is not missing:
-            return data
-        return self.load_form(req, schema)
 
     # Abstract Methods
 
