@@ -97,18 +97,6 @@ class FalconParser(core.Parser[falcon.Request]):
         """Return query params from the request as a MultiDictProxy."""
         return self._makeproxy(req.params, schema)
 
-    def load_form(self, req: falcon.Request, schema):
-        """Return form values from the request as a MultiDictProxy
-
-        .. note::
-
-            The request stream will be read and left at EOF.
-        """
-        form = parse_form_body(req)
-        if form is core.missing:
-            return form
-        return self._makeproxy(form, schema)
-
     def load_media(self, req: falcon.Request, schema):
         """Return data unpacked and parsed by one of Falcon's media handlers.
         By default, Falcon only handles JSON payloads.
@@ -140,11 +128,6 @@ class FalconParser(core.Parser[falcon.Request]):
             return core.parse_json(body)
         return core.missing
 
-    def load_headers(self, req: falcon.Request, schema):
-        """Return headers from the request."""
-        # Falcon only exposes headers as a dict (not multidict)
-        return req.headers
-
     def load_cookies(self, req: falcon.Request, schema):
         """Return cookies from the request."""
         # Cookies are expressed in Falcon as a dict, but the possibility of
@@ -166,15 +149,6 @@ class FalconParser(core.Parser[falcon.Request]):
         raise NotImplementedError(
             f"Parsing files not yet supported by {self.__class__.__name__}"
         )
-
-    def handle_error(
-        self, error, req: falcon.Request, schema, *, error_status_code, error_headers
-    ):
-        """Handles errors during parsing."""
-        status = status_map.get(error_status_code or self.DEFAULT_VALIDATION_STATUS)
-        if status is None:
-            raise LookupError(f"Status code {error_status_code} not supported")
-        raise HTTPError(status, errors=error.messages, headers=error_headers)
 
     def _handle_invalid_json_error(self, error, req: falcon.Request, *args, **kwargs):
         status = status_map[400]
