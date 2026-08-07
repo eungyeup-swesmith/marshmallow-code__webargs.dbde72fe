@@ -218,8 +218,6 @@ class Parser(typing.Generic[Request]):
         # Parsing function to call
         # May be a method name (str) or a function
         func = self.__location_map__[location]
-        if isinstance(func, str):
-            return getattr(self, func)
         return func
 
     def _load_location_data(
