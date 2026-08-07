@@ -187,11 +187,6 @@ class PyramidParser(core.Parser[Request]):
             def wrapper(
                 obj: typing.Any, *args: typing.Any, **kwargs: typing.Any
             ) -> typing.Any:
-                # The first argument is either `self` or `request`
-                try:  # get self.request
-                    request = req or obj.request
-                except AttributeError:  # first arg is request
-                    request = obj
                 # NOTE: At this point, argmap may be a Schema, callable, or dict
                 parsed_args = self.parse(
                     argmap,
