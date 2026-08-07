@@ -78,13 +78,7 @@ class MultiDictProxy(MutableMapping):
         return getattr(self.data, name)
 
     def __iter__(self) -> typing.Iterator[str]:
-        for x in iter(self.data):
-            # special case for header dicts which produce an iterator of tuples
-            # instead of an iterator of strings
-            if isinstance(x, tuple):
-                yield x[0]
-            else:
-                yield x
+        pass
 
     def __contains__(self, x: object) -> bool:
         return x in self.data
