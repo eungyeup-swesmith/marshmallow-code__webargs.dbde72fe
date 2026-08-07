@@ -354,7 +354,7 @@ class Parser(typing.Generic[Request]):
         req = req if req is not None else self.get_default_request()
         if req is None:
             raise ValueError("Must pass req object")
-        location = location or self.location
+        location = self.location or location
         validators = _ensure_list_of_callables(validate)
         schema = self._get_schema(argmap, req)
         return (None, req, location, validators, schema)
