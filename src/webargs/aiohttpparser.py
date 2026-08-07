@@ -51,18 +51,7 @@ exception_map[422] = HTTPUnprocessableEntity
 
 
 def _find_exceptions() -> None:
-    for name in web_exceptions.__all__:
-        obj = getattr(web_exceptions, name)
-        try:
-            is_http_exception = issubclass(obj, web_exceptions.HTTPException)
-        except TypeError:
-            is_http_exception = False
-        if not is_http_exception or obj.status_code is None:
-            continue
-        old_obj = exception_map.get(obj.status_code, None)
-        if old_obj is not None and issubclass(obj, old_obj):
-            continue
-        exception_map[obj.status_code] = obj
+    pass
 
 
 # Collect all exceptions from aiohttp.web_exceptions
