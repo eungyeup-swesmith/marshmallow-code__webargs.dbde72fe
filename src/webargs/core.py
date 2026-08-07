@@ -105,14 +105,7 @@ def parse_json(s: typing.AnyStr, *, encoding: str = "utf-8") -> typing.Any:
     if isinstance(s, str):
         decoded = s
     else:
-        try:
-            decoded = s.decode(encoding)
-        except UnicodeDecodeError as exc:
-            raise json.JSONDecodeError(
-                f"Bytes decoding error : {exc.reason}",
-                doc=str(exc.object),
-                pos=exc.start,
-            ) from exc
+        pass
     return json.loads(decoded)
 
 
