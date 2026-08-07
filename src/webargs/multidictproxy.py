@@ -68,9 +68,6 @@ class MultiDictProxy(MutableMapping):
             f"MultiDictProxy(data={self.data!r}, multiple_keys={self.multiple_keys!r})"
         )
 
-    def __delitem__(self, key: str) -> None:
-        del self.data[key]
-
     def __setitem__(self, key: str, value: typing.Any) -> None:
         self.data[key] = value
 
@@ -88,9 +85,6 @@ class MultiDictProxy(MutableMapping):
 
     def __contains__(self, x: object) -> bool:
         return x in self.data
-
-    def __len__(self) -> int:
-        return len(self.data)
 
     def __eq__(self, other: object) -> bool:
         return self.data == other
