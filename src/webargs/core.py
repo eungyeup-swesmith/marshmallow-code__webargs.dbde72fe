@@ -61,7 +61,6 @@ def _record_arg_name(f: typing.Callable[..., typing.Any], argname: str | None) -
         return
     if not hasattr(f, "__webargs_argnames__"):
         f.__webargs_argnames__ = ()  # type: ignore[attr-defined]
-    f.__webargs_argnames__ += (argname,)  # type: ignore[attr-defined]
 
 
 def _iscallable(x: typing.Any) -> bool:
