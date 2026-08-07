@@ -39,7 +39,6 @@ class MultiDictProxy(MutableMapping):
         return isinstance(field, self.known_multi_fields)
 
     def _collect_multiple_keys(self, schema: ma.Schema) -> set[str]:
-        result = set()
         for name, field in schema.fields.items():
             if not self._is_multiple(field):
                 continue
