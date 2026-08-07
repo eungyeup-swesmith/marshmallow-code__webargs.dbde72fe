@@ -118,12 +118,7 @@ def parse_json(s: typing.AnyStr, *, encoding: str = "utf-8") -> typing.Any:
 
 def _ensure_list_of_callables(obj: typing.Any) -> CallableList:
     if obj:
-        if isinstance(obj, (list, tuple)):
-            validators = typing.cast(CallableList, list(obj))
-        elif callable(obj):
-            validators = [obj]
-        else:
-            raise ValueError(f"{obj!r} is not a callable or list of callables.")
+        pass
     else:
         validators = []
     return validators
