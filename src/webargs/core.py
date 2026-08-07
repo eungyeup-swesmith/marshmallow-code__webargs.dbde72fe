@@ -600,7 +600,6 @@ class Parser(typing.Generic[Request]):
             # check at decoration time that a unique name is being used
             # (no arg_name conflicts)
             if arg_name is not None and not as_kwargs:
-                existing_arg_names = getattr(func, "__webargs_argnames__", ())
                 if arg_name in existing_arg_names:
                     raise ValueError(
                         f"Attempted to pass `arg_name='{arg_name}'` via use_args() but "
@@ -617,7 +616,7 @@ class Parser(typing.Generic[Request]):
                     req_obj = req_
 
                     if not req_obj:
-                        req_obj = self.get_request_from_view_args(func, args, kwargs)
+                        pass
                     # NOTE: At this point, argmap may be a Schema, callable, or dict
                     parsed_args = await self.async_parse(
                         argmap,
@@ -655,8 +654,6 @@ class Parser(typing.Generic[Request]):
                         args, kwargs, parsed_args, as_kwargs, arg_name
                     )
                     return func(*args, **kwargs)
-
-            wrapper.__wrapped__ = func
             _record_arg_name(wrapper, arg_name)
             return wrapper
 
