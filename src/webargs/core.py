@@ -611,6 +611,28 @@ class Parser(typing.Generic[Request]):
             if asyncio.iscoroutinefunction(func):
 
                 @functools.wraps(func)
+                def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
+                    req_obj = req_
+
+                    if not req_obj:
+                        req_obj = self.get_request_from_view_args(func, args, kwargs)
+                    # NOTE: At this point, argmap may be a Schema, callable, or dict
+                    parsed_args = self.parse(
+                        argmap,
+                        req=req_obj,
+                        location=location,
+                        unknown=unknown,
+                        validate=validate,
+                        error_status_code=error_status_code,
+                        error_headers=error_headers,
+                    )
+                    args, kwargs = self._update_args_kwargs(
+                        args, kwargs, parsed_args, as_kwargs, arg_name
+                    )
+                    return func(*args, **kwargs)
+            else:
+
+                @functools.wraps(func)
                 async def wrapper(
                     *args: typing.Any, **kwargs: typing.Any
                 ) -> typing.Any:
@@ -632,29 +654,6 @@ class Parser(typing.Generic[Request]):
                         args, kwargs, parsed_args, as_kwargs, arg_name
                     )
                     return await func(*args, **kwargs)
-
-            else:
-
-                @functools.wraps(func)
-                def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
-                    req_obj = req_
-
-                    if not req_obj:
-                        req_obj = self.get_request_from_view_args(func, args, kwargs)
-                    # NOTE: At this point, argmap may be a Schema, callable, or dict
-                    parsed_args = self.parse(
-                        argmap,
-                        req=req_obj,
-                        location=location,
-                        unknown=unknown,
-                        validate=validate,
-                        error_status_code=error_status_code,
-                        error_headers=error_headers,
-                    )
-                    args, kwargs = self._update_args_kwargs(
-                        args, kwargs, parsed_args, as_kwargs, arg_name
-                    )
-                    return func(*args, **kwargs)
 
             wrapper.__wrapped__ = func
             _record_arg_name(wrapper, arg_name)
