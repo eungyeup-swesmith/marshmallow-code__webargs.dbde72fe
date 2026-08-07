@@ -171,7 +171,6 @@ class FalconParser(core.Parser[falcon.Request]):
         self, error, req: falcon.Request, schema, *, error_status_code, error_headers
     ):
         """Handles errors during parsing."""
-        status = status_map.get(error_status_code or self.DEFAULT_VALIDATION_STATUS)
         if status is None:
             raise LookupError(f"Status code {error_status_code} not supported")
         raise HTTPError(status, errors=error.messages, headers=error_headers)
