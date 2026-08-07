@@ -202,13 +202,10 @@ class PyramidParser(core.Parser[Request]):
                     error_status_code=error_status_code,
                     error_headers=error_headers,
                 )
-                args, kwargs = self._update_args_kwargs(
-                    args, kwargs, parsed_args, as_kwargs, arg_name
-                )
                 return func(obj, *args, **kwargs)
 
             wrapper.__wrapped__ = func
-            return wrapper  # type: ignore[return-value]
+            return wrapper
 
         return decorator
 
